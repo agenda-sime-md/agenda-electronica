@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agenda electronică</title>
+<style>
+:root{--ink:#1f2a44;--muted:#73809a;--bg:#f4f6fb;--card:#fff;--blue:#536dfe;--line:#e7ebf3;--green:#1b9a75}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:11px 16px;background:var(--blue);color:#fff;font-weight:650}
+.login-wrap{min-height:100vh;display:grid;place-items:center;padding:24px;background:linear-gradient(135deg,#eef1ff,#f8faff 55%,#e8f7f4)}
+.login-card{width:min(420px,100%);background:white;padding:34px;border-radius:24px;box-shadow:0 18px 55px #26345a18}
+.logo{width:48px;height:48px;border-radius:15px;background:#edf0ff;color:var(--blue);display:grid;place-items:center;font-size:25px;margin-bottom:20px}
+h1{font-size:27px;margin:0 0 8px}p{color:var(--muted);line-height:1.5;margin:0 0 24px}
+label{display:block;font-size:13px;font-weight:700;margin:15px 0 7px}
+input,textarea,select{width:100%;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;outline:none;color:var(--ink)}
+input:focus,textarea:focus,select:focus{border-color:#8b9aff;box-shadow:0 0 0 3px #536dfe18}
+.login-card button{width:100%;margin-top:22px;padding:13px}
+.hint{font-size:12px;margin:16px 0 0;text-align:center;color:#8a94a8}
+.app{display:none;min-height:100vh}.topbar{height:72px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,64px)}
+.brand{display:flex;align-items:center;gap:11px;font-weight:800;font-size:17px}.brand-mark{width:36px;height:36px;border-radius:11px;background:#edf0ff;color:var(--blue);display:grid;place-items:center;font-size:19px}
+.user{display:flex;align-items:center;gap:13px;color:var(--muted);font-size:13px}.logout{background:#f0f2f8;color:#4d5870;padding:9px 13px}
+main{max-width:1120px;margin:38px auto;padding:0 22px}.welcome{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-bottom:26px}.welcome h1{font-size:30px}.welcome p{margin:7px 0 0}.date{color:var(--muted);font-size:13px}
+.grid{display:grid;grid-template-columns:1fr;gap:20px}.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 5px 20px #25345b08}.panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:17px}.panel h2{font-size:17px;margin:0}.tag{font-size:11px;background:#edf0ff;color:#536dfe;padding:6px 9px;border-radius:20px;font-weight:700}
+.empty{border:1px dashed #d9dfeb;border-radius:13px;padding:25px;text-align:center;color:var(--muted);font-size:13px}
+.subjects{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}.subject{background:#f7f8fc;border:1px solid var(--line);color:#4b5873;border-radius:12px;padding:13px 15px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px}.grade{font-size:15px;font-weight:800;color:#1b9a75;background:#eaf8f2;border-radius:9px;padding:6px 10px;min-width:52px;text-align:center}.semester-title{font-size:15px;margin:0 0 13px;color:var(--ink)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.add-form{display:grid;gap:10px}.add-form textarea{min-height:70px;resize:vertical}.item{padding:13px 0;border-bottom:1px solid var(--line);display:flex;gap:11px;align-items:flex-start}.item:last-child{border:0}.dot{width:9px;height:9px;border-radius:50%;background:#8b9aff;margin-top:6px;flex-shrink:0}.item strong{font-size:13px}.item small{display:block;color:var(--muted);margin-top:4px;font-size:12px}.remove{margin-left:auto;background:#f4f5f9;color:#78839a;padding:5px 9px;font-size:12px}
+.notice{margin-top:20px;color:#8993a6;font-size:11px;text-align:center}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.welcome{align-items:start;flex-direction:column}.user span{display:none}.topbar{height:64px}}
+</style>
+</head>
+<body>
+<section class="login-wrap" id="loginScreen">
+  <div class="login-card">
+    <div class="logo">📘</div>
+    <h1>Agenda electronică</h1>
+    <p>Toate informațiile importante despre școală, într-un singur loc.</p>
+    <form id="loginForm">
+      <label for="username">Nume de utilizator</label>
+      <input id="username" autocomplete="username" placeholder="Introdu numele de utilizator" required>
+      <label for="password">Parolă</label>
+      <input id="password" type="password" autocomplete="current-password" placeholder="Introdu parola" required>
+      <button type="submit">Autentificare →</button>
+    </form>
+  </div>
+</section>
+<div class="app" id="app">
+  <header class="topbar">
+    <div class="brand"><div class="brand-mark">📘</div> Agenda electronică</div>
+    <div class="user"><span id="userLabel"></span><button class="logout" id="logout">Ieșire</button></div>
+  </header>
+  <main>
+    <div class="welcome">
+      <div><h1>Bine ai venit! 👋</h1><p>Elev: Cucu Iulian</p><p>Aici vei găsi noutățile și activitățile școlare.</p></div>
+      <div class="date" id="today"></div>
+    </div>
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-head"><h2>📚 Discipline și note</h2><span class="tag">Semestrul I</span></div>
+        <h3 class="semester-title">Notele obținute în semestrul I</h3>
+        <div class="subjects" id="subjects">
+          <div class="subject"><span>Matematică</span><span class="grade">9</span></div>
+          <div class="subject"><span>Limba română</span><span class="grade">9,25</span></div>
+          <div class="subject"><span>Istoria</span><span class="grade">9,75</span></div>
+          <div class="subject"><span>Geografia</span><span class="grade">9,5</span></div>
+          <div class="subject"><span>Limba engleză</span><span class="grade">9,94</span></div>
+          <div class="subject"><span>Biologia</span><span class="grade">8,95</span></div>
+          <div class="subject"><span>Chimia</span><span class="grade">9,33</span></div>
+          <div class="subject"><span>Fizica</span><span class="grade">9,81</span></div>
+          <div class="subject"><span>Informatica</span><span class="grade">10</span></div>
+          <div class="subject"><span>Educația fizică</span><span class="grade">FB</span></div>
+        </div>
+        <div style="height:24px"></div>
+        <div class="panel-head"><h2>📅 Agenda școlară</h2><span class="tag">Activități</span></div>
+        <div id="events" class="empty">Momentan nu există activități adăugate.</div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>📌 Absențe</h2><span class="tag">Semestrul I</span></div>
+        <div class="subject"><span>Număr total de absențe</span><span class="grade">4 lecții</span></div>
+      </section>
+    </div>
+    <div class="notice">Agenda electronică</div>
+  </main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();const name=$('username').value.trim();if(!name||!$('password').value)return;sessionStorage.setItem('agenda_user',name);showApp()});
+$('logout').onclick=()=>{sessionStorage.removeItem('agenda_user');$('app').style.display='none';$('loginScreen').style.display='grid'};
+function showApp(){const name=sessionStorage.getItem('agenda_user');if(!name)return;$('userLabel').textContent='Cont: '+name;$('loginScreen').style.display='none';$('app').style.display='block';$('today').textContent=new Intl.DateTimeFormat('ro-RO',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date())}
+if(sessionStorage.getItem('agenda_user'))showApp();
+</script>
+</body></html>
